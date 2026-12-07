@@ -1,0 +1,142 @@
+/*
+ * Cygnus 4x6 keymap, ported from zmk-keyboard-budgie (budgie.keymap).
+ *
+ * The budgie's 32 keys sit on the Cygnus's 3x5 alpha block plus the middle
+ * and inner thumb keys, so everything types exactly like on the budgie.
+ * Keys the budgie doesn't have (number row, outer columns, the Z and /
+ * slots, the outer thumbs) get the keys from the old QMK Cygnus keymap on
+ * BASE, and are transparent on every other layer.
+ *
+ * Key positions (for combos):
+ *
+ *   0  1  2  3  4  5         6  7  8  9 10 11
+ *  12 13 14 15 16 17        18 19 20 21 22 23
+ *  24 25 26 27 28 29        30 31 32 33 34 35
+ *  36 37 38 39 40 41        42 43 44 45 46 47
+ *           48 49 50        51 52 53
+ *
+ * Bootloader (needed to flash each half; acts on the half it's pressed on):
+ *   left half:  hold BSPC (NUM)  + top-left corner key
+ *   right half: hold ESC  (NAV)  + top-right corner key
+ */
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+
+#define BASE 0
+#define NUM 1
+#define SYM 2
+#define NAV 3
+#define MISC 4
+
+// Using layer taps on thumbs, having quick tap as well helps w/ repeating space/backspace
+&lt { quick-tap-ms = <200>; };
+
+/ {
+    behaviors {
+        hm: homerow_mods {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <225>;
+            quick-tap-ms = <150>;
+            flavor = "tap-preferred";
+            bindings = <&kp>, <&kp>;
+        };
+    };
+
+    combos {
+        compatible = "zmk,combos";
+        sqt {
+            // J+K
+            key-positions = <31 32>;
+            bindings = <&kp SQT>;
+        };
+        tab {
+            // D+F
+            key-positions = <27 28>;
+            bindings = <&kp TAB>;
+        };
+        z {
+            // X+C
+            key-positions = <38 39>;
+            bindings = <&kp Z>;
+            layers = <BASE>;
+        };
+        grave {
+            // X+C
+            key-positions = <38 39>;
+            bindings = <&kp GRAVE>;
+            layers = <NUM>;
+        };
+        tilde {
+            // X+C
+            key-positions = <38 39>;
+            bindings = <&kp TILDE>;
+            layers = <SYM>;
+        };
+        capsword {
+            // SPACE + RET (inner thumbs, one on each half)
+            key-positions = <50 51>;
+            bindings = <&caps_word>;
+        };
+        delete {
+            // RET + BACKSPACE
+            key-positions = <51 52>;
+            bindings = <&kp DEL>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        base {
+            bindings = <
+                &kp GRAVE &kp N1     &kp N2     &kp N3      &kp N4      &kp N5            &kp N6      &kp N7       &kp N8      &kp N9     &kp N0        &kp MINUS
+                &kp ESC   &kp Q      &kp W      &kp E       &kp R       &kp T             &kp Y       &kp U        &kp I       &kp O      &kp P         &kp EQL
+                &kp LSHFT &hm LGUI A &hm LALT S &hm LCTRL D &hm LSHFT F &kp G             &kp H       &hm RSHFT J  &hm RCTRL K &hm LALT L &hm RGUI FSLH &kp SQT
+                &kp LCTRL &kp Z      &kp X      &kp C       &kp V       &kp B             &kp N       &kp M        &kp COMMA   &kp DOT    &kp FSLH      &kp BSLH
+                                                &kp TAB     &lt NAV ESC &lt MISC SPACE    &lt SYM RET &lt NUM BSPC &kp DEL
+            >;
+        };
+
+        num {
+            bindings = <
+                &bootloader &trans        &trans      &trans       &trans       &trans       &trans  &trans      &trans      &trans     &trans       &trans
+                &trans      &kp LBKT      &kp N7      &kp N8       &kp N9       &kp MINUS    &kp Y   &kp U       &kp I       &kp O      &kp P        &trans
+                &trans      &hm LGUI SEMI &hm LALT N4 &hm LCTRL N5 &hm LSHFT N6 &kp EQL      &kp H   &hm RSHFT J &hm RCTRL K &hm LALT L &hm RGUI SQT &trans
+                &trans      &trans        &kp N1      &kp N2       &kp N3       &kp BSLH     &kp N   &kp M       &kp COMMA   &kp DOT    &trans       &trans
+                                                      &trans       &kp N0       &kp RBKT     &kp RET &kp BSPC    &trans
+            >;
+        };
+
+        sym {
+            bindings = <
+                &trans &trans         &trans        &trans          &trans          &trans       &trans  &trans      &trans      &trans     &trans       &trans
+                &trans &kp LBRC       &kp AMPS      &kp ASTRK       &kp LPAR        &kp UNDER    &kp Y   &kp U       &kp I       &kp O      &kp P        &trans
+                &trans &hm LGUI COLON &hm LALT DLLR &hm LCTRL PRCNT &hm LSHFT CARET &kp PLUS     &kp H   &hm RSHFT J &hm RCTRL K &hm LALT L &hm RGUI SQT &trans
+                &trans &trans         &kp EXCL      &kp AT          &kp HASH        &kp PIPE     &kp N   &kp M       &kp COMMA   &kp DOT    &trans       &trans
+                                                    &trans          &kp RPAR        &kp RBRC     &kp RET &kp BSPC    &trans
+            >;
+        };
+
+        nav {
+            bindings = <
+                &trans &trans         &trans        &trans          &trans          &trans       &trans   &trans   &trans    &trans    &trans         &bootloader
+                &trans &kp LBRC       &kp AMPS      &kp ASTRK       &kp LPAR        &kp UNDER    &kp Y    &kp U    &kp I     &kp O     &kp RA(W)      &trans
+                &trans &hm LGUI COLON &hm LALT DLLR &hm LCTRL PRCNT &hm LSHFT CARET &kp PLUS     &kp LEFT &kp DOWN &kp UP    &kp RIGHT &hm RGUI RA(A) &trans
+                &trans &trans         &kp EXCL      &kp AT          &kp HASH        &kp PIPE     &kp N    &kp M    &kp COMMA &kp DOT   &trans         &trans
+                                                    &trans          &kp N0          &kp RBRC     &kp RET  &kp BSPC &trans
+            >;
+        };
+
+        misc {
+            bindings = <
+                &trans &trans         &trans        &trans          &trans          &trans       &trans  &trans      &trans      &trans         &trans         &trans
+                &trans &kp LBRC       &kp AMPS      &kp ASTRK       &kp LPAR        &kp UNDER    &kp Y   &kp U       &kp LS(INS) &kp O          &kp RA(W)      &trans
+                &trans &hm LGUI COLON &hm LALT DLLR &hm LCTRL PRCNT &hm LSHFT CARET &kp PLUS     &kp H   &hm RSHFT J &hm RCTRL K &hm LALT RA(O) &hm RGUI RA(A) &trans
+                &trans &trans         &kp EXCL      &kp AT          &kp HASH        &kp PIPE     &kp N   &kp M       &kp COMMA   &kp DOT        &trans         &trans
+                                                    &trans          &kp N0          &kp RBRC     &kp RET &kp BSPC    &trans
+            >;
+        };
+    };
+};

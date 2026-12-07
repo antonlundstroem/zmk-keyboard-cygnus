@@ -1,0 +1,19 @@
+#include "cygnus.dtsi"
+
+// The right half sits in columns 6-11 of the matrix transform
+&default_transform {
+    col-offset = <6>;
+};
+
+// Right half is wired as a mirror of the left, so the same pins are
+// listed in reverse: inner (index) -> outer (pinky), left to right.
+&kscan0 {
+    col-gpios
+        = <&pro_micro 14 GPIO_ACTIVE_HIGH> // GP20: inner   (+ inner thumb)
+        , <&pro_micro 15 GPIO_ACTIVE_HIGH> // GP22: index   (+ middle thumb)
+        , <&pro_micro 18 GPIO_ACTIVE_HIGH> // GP26: middle  (+ outer thumb)
+        , <&pro_micro 19 GPIO_ACTIVE_HIGH> // GP27: ring
+        , <&pro_micro 20 GPIO_ACTIVE_HIGH> // GP28: pinky
+        , <&pro_micro 21 GPIO_ACTIVE_HIGH> // GP29: outer pinky column
+        ;
+};
